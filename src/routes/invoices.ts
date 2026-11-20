@@ -21,7 +21,8 @@ invoices.get("/customers/:customerId/invoices", async (req, res) => {
   if (status !== "draft" && status !== "sent" && status !== "paid") {
     return res.status(400).json({ error: "invalid_status" });
   }
-  res.json(await listInvoicesByStatus(req.params.customerId, status));
+  const sort = typeof req.query.sort === "string" ? req.query.sort : "id";
+  res.json(await listInvoicesByStatus(req.params.customerId, status, sort));
 });
 
 invoices.post("/invoices/:id/pay", async (req, res) => {
