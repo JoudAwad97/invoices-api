@@ -23,6 +23,14 @@ export async function listInvoicesForCustomer(customerId: string): Promise<Invoi
   return rows;
 }
 
+export async function listInvoicesByStatus(customerId: string, status: Invoice["status"]): Promise<Invoice[]> {
+  const { rows } = await pool.query(
+    "SELECT id, customer_id AS \"customerId\", amount_cents AS \"amountCents\", status FROM invoices WHERE customer_id = $1 AND status = $2 ORDER BY id",
+    [customerId, status],
+  );
+  return rows;
+}
+
 export async function markPaid(id: string): Promise<void> {
   await pool.query("UPDATE invoices SET status = 'paid' WHERE id = $1", [id]);
 }

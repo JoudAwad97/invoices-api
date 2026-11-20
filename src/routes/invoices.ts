@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getInvoice, listInvoicesForCustomer, markPaid } from "../db/invoices";
+import { getInvoice, listInvoicesByStatus, listInvoicesForCustomer, markPaid } from "../db/invoices";
 import { log } from "../lib/logger";
 
 export const invoices = Router();
@@ -14,6 +14,10 @@ invoices.get("/invoices/:id", async (req, res) => {
 });
 
 invoices.get("/customers/:customerId/invoices", async (req, res) => {
+  const status = req.query.status;
+  if (status === "draft" || status === "sent" || status === "paid") {
+    return res.json(await listInvoicesByStatus(req.params.customerId, status));
+  }
   res.json(await listInvoicesForCustomer(req.params.customerId));
 });
 
