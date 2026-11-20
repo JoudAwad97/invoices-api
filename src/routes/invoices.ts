@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getInvoice, listInvoicesForCustomer, markPaid } from "../db/invoices";
+import { InvoiceSort, getInvoice, listInvoicesByStatus, listInvoicesForCustomer, markPaid } from "../db/invoices";
 import { log } from "../lib/logger";
 
 export const invoices = Router();
@@ -14,7 +14,18 @@ invoices.get("/invoices/:id", async (req, res) => {
 });
 
 invoices.get("/customers/:customerId/invoices", async (req, res) => {
-  res.json(await listInvoicesForCustomer(req.params.customerId));
+  const status = req.query.status;
+  if (status === undefined) {
+    return res.json(await listInvoicesForCustomer(req.params.customerId));
+  }
+  if (status !== "draft" && status !== "sent" && status !== "paid") {
+    return res.status(400).json({ error: "invalid_status" });
+  }
+  const sort = req.query.sort ?? "id";
+  if (sort !== "id" && sort !== "amount" && sort !== "status") {
+    return res.status(400).json({ error: "invalid_sort" });
+  }
+  res.json(await listInvoicesByStatus(req.params.customerId, status, sort as InvoiceSort));
 });
 
 invoices.post("/invoices/:id/pay", async (req, res) => {
