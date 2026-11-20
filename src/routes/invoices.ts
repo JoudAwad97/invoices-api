@@ -15,10 +15,13 @@ invoices.get("/invoices/:id", async (req, res) => {
 
 invoices.get("/customers/:customerId/invoices", async (req, res) => {
   const status = req.query.status;
-  if (status === "draft" || status === "sent" || status === "paid") {
-    return res.json(await listInvoicesByStatus(req.params.customerId, status));
+  if (status === undefined) {
+    return res.json(await listInvoicesForCustomer(req.params.customerId));
   }
-  res.json(await listInvoicesForCustomer(req.params.customerId));
+  if (status !== "draft" && status !== "sent" && status !== "paid") {
+    return res.status(400).json({ error: "invalid_status" });
+  }
+  res.json(await listInvoicesByStatus(req.params.customerId, status));
 });
 
 invoices.post("/invoices/:id/pay", async (req, res) => {
