@@ -1,0 +1,9 @@
+{
+  "name": "invoices-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small invoices service used as a demo for PR approval workflows.",
+  "scripts": { "build": "tsc", "start": "node dist/index.js", "test": "node --test" },
+  "dependencies": { "express": "^4.21.2", "pg": "^8.13.1" },
+  "devDependencies": { "typescript": "^5.6.3", "@types/express": "^5.0.0", "@types/pg": "^8.11.10", "@types/node": "^22.10.1" }
+}
