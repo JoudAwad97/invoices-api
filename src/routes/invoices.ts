@@ -19,6 +19,6 @@ invoices.get("/customers/:customerId/invoices", async (req, res) => {
 
 invoices.post("/invoices/:id/pay", async (req, res) => {
   await markPaid(req.params.id);
-  log("info", "invoice payed", { id: req.params.id });
+  log("info", "invoice paid", { id: req.params.id });
   res.status(204).end();
 });
