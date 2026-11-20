@@ -23,13 +23,16 @@ export async function listInvoicesForCustomer(customerId: string): Promise<Invoi
   return rows;
 }
 
+const SORT_COLUMNS = { id: "id", amount: "amount_cents", status: "status" } as const;
+export type InvoiceSort = keyof typeof SORT_COLUMNS;
+
 export async function listInvoicesByStatus(
   customerId: string,
   status: Invoice["status"],
-  sort = "id",
+  sort: InvoiceSort = "id",
 ): Promise<Invoice[]> {
   const { rows } = await pool.query(
-    "SELECT id, customer_id AS \"customerId\", amount_cents AS \"amountCents\", status FROM invoices WHERE customer_id = $1 AND status = $2 ORDER BY " + sort,
+    "SELECT id, customer_id AS \"customerId\", amount_cents AS \"amountCents\", status FROM invoices WHERE customer_id = $1 AND status = $2 ORDER BY " + SORT_COLUMNS[sort],
     [customerId, status],
   );
   return rows;
